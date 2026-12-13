@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=1280">
+	<title>BOARDS トークン一覧</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..900&family=Roboto+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--color-primary: #b72661;
+			--color-secondary: #d66588;
+			--color-accent: #995dac;
+			--font-sans: "Albert Sans", "Noto Sans JP", sans-serif;
+			--font-mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+			--ink: #202020;
+			--ink-soft: #6b6b70;
+			--line: #e7e7ea;
+			--card-line: #e2e2e6;
+			--panel-line: #55595c;
+			--bar: linear-gradient(90deg, var(--color-secondary), var(--color-primary));
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			margin: 0;
+			font-family: var(--font-sans);
+			color: var(--ink);
+			background: #fff;
+			line-height: 1.8;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.wrap {
+			width: 1200px;
+			margin-inline: auto;
+			padding: 64px 0 96px;
+		}
+
+		.mono { font-family: var(--font-mono); }
+
+		/* ── ページの見出し ── */
+		.masthead { margin-block-end: 48px; }
+		.masthead h1 {
+			font-size: 2.2rem;
+			font-weight: 900;
+			line-height: 1.2;
+			margin: 0 0 16px;
+		}
+		.masthead p { margin: 0; max-width: 64em; }
+
+		/* ── 枠 ── */
+		.panel {
+			border: 3px solid var(--panel-line);
+			padding: 56px 64px 64px;
+			margin-block-start: 48px;
+		}
+		.panel-head {
+			display: flex;
+			align-items: baseline;
+			gap: 20px;
+			border-block-end: 2px solid var(--line);
+			padding-block-end: 16px;
+			margin-block-end: 28px;
+		}
+		.en {
+			font-size: 0.85rem;
+			font-weight: 700;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			color: var(--color-accent);
+		}
+		.panel-head h2,
+		.sub-head h2 {
+			margin: 0;
+			font-size: 1.6rem;
+			font-weight: 900;
+			line-height: 1.3;
+		}
+		.count {
+			margin-inline-start: auto;
+			font-size: 0.85rem;
+			color: var(--ink-soft);
+			white-space: nowrap;
+		}
+		.group-title {
+			margin: 0 0 12px;
+			font-size: 0.95rem;
+			font-weight: 700;
+			letter-spacing: 0.08em;
+			color: var(--ink-soft);
+		}
+
+		/* 名前と値（右寄せ） */
+		.meta {
+			text-align: end;
+			line-height: 1.6;
+			white-space: nowrap;
+		}
+		.meta b { font-weight: 700; }
+		.meta .mono { display: block; font-size: 0.95rem; }
+		.meta small { font-size: 0.75rem; font-weight: 500; }
+
+		/* ── カラー ── */
+		.colors {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 0 24px;
+		}
+		.colors .group-title { grid-column: span 4; }
+		.colors .group-title.half { grid-column: span 2; margin-block-start: 28px; }
+		.color-card {
+			border: 2px solid var(--card-line);
+			border-radius: 12px;
+			overflow: hidden;
+		}
+		.swatch {
+			position: relative;
+			height: 110px;
+			border-block-end: 1px solid var(--card-line);
+		}
+		.hex {
+			position: absolute;
+			inset-block-end: 12px;
+			inset-inline-end: 12px;
+			padding: 2px 8px;
+			border-radius: 6px;
+			background: rgb(0 0 0 / 0.35);
+			color: #fff;
+			font-family: var(--font-mono);
+			font-size: 0.95rem;
+			line-height: 1.6;
+		}
+		.hex.light { background: rgb(255 255 255 / 0.9); color: var(--ink); }
+		.color-body { padding: 18px 20px 20px; line-height: 1.5; }
+		.color-body .name { margin: 0; font-size: 1.15rem; font-weight: 700; }
+		.color-body .desc { margin: 10px 0 12px; font-size: 0.95rem; color: var(--ink-soft); white-space: nowrap; }
+		.color-body .desc .stack {
+			display: inline-block;
+			font-size: 0.7rem;
+			line-height: 1.15;
+			vertical-align: -0.45em;
+		}
+		.color-body .mono { font-size: 0.95rem; }
+
+		/* ── 罫線で区切った見本と値の行（書体・太さ・文字サイズ） ── */
+		.specimens {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-flow: column;
+			column-gap: 64px;
+		}
+		.specimen {
+			display: flex;
+			align-items: center;
+			gap: 24px;
+			min-height: 96px;
+			padding-block: 16px;
+			border-block-end: 2px solid var(--line);
+		}
+		.specimen .sample {
+			flex: 1;
+			min-width: 0;
+			line-height: 1.3;
+			white-space: nowrap;
+			overflow: hidden;
+		}
+		/* 右端で切れる見本は薄くして終わらせる */
+		.specimen .sample.fade {
+			-webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+			mask-image: linear-gradient(90deg, #000 85%, transparent);
+		}
+
+		.font-family .specimen { min-height: 150px; }
+		.font-family .sample { font-size: 46px; font-weight: 700; }
+
+		.font-weight .sample { font-size: 28px; }
+
+		.font-size .specimen { min-height: 108px; }
+
+		.display-sizes { margin-block-start: 40px; }
+		.display-sizes .sample { font-weight: 900; line-height: 1; overflow: visible; }
+		.display-sizes .specimen:first-of-type { min-height: 0; padding-block: 0 24px; }
+
+		/* ── 行間 ── */
+		.leadings {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 24px;
+		}
+		.leading-card {
+			display: flex;
+			flex-direction: column;
+			border: 2px solid var(--card-line);
+			border-radius: 12px;
+			padding: 20px 24px 22px;
+		}
+		.leading-card header {
+			display: flex;
+			justify-content: space-between;
+			align-items: baseline;
+			line-height: 1.4;
+			margin-block-end: 16px;
+		}
+		.leading-card .value { font-weight: 700; font-size: 1.1rem; }
+		.leading-card .mono { font-size: 0.95rem; }
+		.leading-card .sample { margin: 0 0 20px; }
+		.leading-card .use {
+			margin: auto 0 0;
+			color: var(--color-accent);
+			font-weight: 700;
+			font-size: 0.95rem;
+			line-height: 1.4;
+		}
+		.leading-note {
+			align-self: end;
+			margin: 0;
+			padding: 20px 28px;
+			border: 2px solid var(--card-line);
+			border-radius: 12px;
+			background: #faf9fb;
+			line-height: 1.6;
+		}
+
+		/* ── 余白 ── */
+		.spacing {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			column-gap: 64px;
+		}
+		.space-list { display: grid; row-gap: 20px; margin-block-start: 20px; }
+		.space-row {
+			display: grid;
+			grid-template-columns: 220px 1fr;
+			align-items: center;
+			line-height: 1.4;
+		}
+		.space-list.wide .space-row { grid-template-columns: 240px 1fr; }
+		.space-row .label b { font-weight: 700; font-size: 1.1rem; margin-inline-end: 8px; }
+		.space-row .label .mono { font-size: 0.95rem; }
+		.bar {
+			height: 24px;
+			border-radius: 5px;
+			background: var(--bar);
+		}
+		.space-side {
+			display: flex;
+			align-items: center;
+			gap: 24px;
+			margin-block-start: 44px;
+			padding: 14px 28px;
+			border: 2px solid var(--card-line);
+			border-radius: 12px;
+			line-height: 1.5;
+		}
+		.space-side .meta { flex: none; }
+		.space-side .mono { font-size: 0.95rem; }
+
+		/* ── 写真の縦横比・角丸・線の太さ ── */
+		.others {
+			display: grid;
+			grid-template-columns: minmax(0, 3.3fr) minmax(0, 1.25fr) minmax(0, 1.85fr);
+			column-gap: 48px;
+		}
+		.sub-head .en { display: block; line-height: 1.6; }
+		.sub-head .title-row {
+			display: flex;
+			align-items: baseline;
+			gap: 16px;
+			border-block-end: 2px solid var(--line);
+			padding-block-end: 16px;
+			margin-block-end: 20px;
+		}
+		.shape-cards { display: grid; gap: 20px; }
+		.shape-card {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			border: 2px solid var(--card-line);
+			border-radius: 12px;
+			padding: 20px 12px 24px;
+			text-align: center;
+			line-height: 1.5;
+		}
+		.shape-card .box-area {
+			display: grid;
+			place-items: center;
+			height: 150px;
+			margin-block-end: 16px;
+		}
+		.shape-card b { font-weight: 700; font-size: 1.05rem; }
+		.shape-card .mono { font-size: 0.95rem; margin-block-start: 6px; }
+		.aspect-box { width: 120px; background: rgb(153 93 172 / 0.55); }
+		.radius-box {
+			width: 130px;
+			height: 92px;
+			border-radius: 16px;
+			background: var(--color-secondary);
+		}
+		.borders { display: grid; row-gap: 36px; padding-block-start: 16px; }
+		.border-row {
+			display: grid;
+			grid-template-columns: 136px 1fr;
+			align-items: center;
+			column-gap: 28px;
+			line-height: 1.4;
+		}
+		.border-row b { font-weight: 700; font-size: 1.05rem; margin-inline-end: 8px; }
+		.border-row .mono { font-size: 0.95rem; }
+		.border-row .line { background: var(--bar); }
+
+		/* ── 実装で調整・追加するトークン ── */
+		.impl-lead { margin: 0 0 28px; }
+		.impl + .impl { margin-block-start: 40px; }
+		.impl-list {
+			display: grid;
+			grid-template-columns: 200px minmax(0, 1fr);
+			margin: 0;
+			border-block-start: 2px solid var(--line);
+		}
+		.impl-list dt,
+		.impl-list dd {
+			padding-block: 16px;
+			border-block-end: 2px solid var(--line);
+			line-height: 1.6;
+		}
+		.impl-list dt { padding-inline-end: 40px; font-size: 0.95rem; }
+		.impl-list dd { margin: 0; }
+		.impl-list code {
+			display: block;
+			font-family: var(--font-mono);
+			font-size: 0.95rem;
+		}
+		.impl-list .desc { display: block; margin-block-start: 4px; font-size: 0.95rem; color: var(--ink-soft); }
+
+		footer {
+			margin-top: 64px;
+			padding-block-start: 20px;
+			border-block-start: 1px solid var(--line);
+			font-size: 0.85rem;
+			color: var(--ink-soft);
+		}
+		footer p { margin: 0; }
+		footer p + p { margin-block-start: 4px; }
+	</style>
+</head>
+<body>
+	<div class="wrap">
+
+		<header class="masthead">
+			<h1>トークン一覧</h1>
+			<p>STEP 2-5に掲載した、本書のプロジェクトで使用するトークンです。<br>一覧の最後には、実装（STEP 3-8）で調整・追加するトークンも掲載しています。</p>
+		</header>
+
+		<!-- カラー -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Color</span><h2>カラー</h2><span class="count">8トークン</span></div>
+			<div class="colors">
+				<p class="group-title">色づけに使う色</p>
+				<div class="color-card">
+					<div class="swatch" style="background: #b72661"><span class="hex">#b72661</span></div>
+					<div class="color-body"><p class="name">メインカラー</p><p class="desc">ロゴのピンク（ボタンなど）</p><div class="mono">color-primary</div></div>
+				</div>
+				<div class="color-card">
+					<div class="swatch" style="background: #d66588"><span class="hex">#d66588</span></div>
+					<div class="color-body"><p class="name">サブカラー</p><p class="desc">やわらかいピンク（<span class="stack">大きい<br>文字のみ</span>）</p><div class="mono">color-secondary</div></div>
+				</div>
+				<div class="color-card">
+					<div class="swatch" style="background: #995dac"><span class="hex">#995dac</span></div>
+					<div class="color-body"><p class="name">アクセント</p><p class="desc">紫色（小見出しラベルなど）</p><div class="mono">color-accent</div></div>
+				</div>
+				<div class="color-card">
+					<div class="swatch" style="background: #956c32"><span class="hex">#956c32</span></div>
+					<div class="color-body"><p class="name">リンク</p><p class="desc">黄土色（本文中のリンク）</p><div class="mono">color-link</div></div>
+				</div>
+
+				<p class="group-title half">明るい背景用</p>
+				<p class="group-title half">暗い背景用</p>
+				<div class="color-card">
+					<div class="swatch" style="background: #202020"><span class="hex">#202020</span></div>
+					<div class="color-body"><p class="name">文字</p><p class="desc">黒色（明るい背景上の文字）</p><div class="mono">color-text</div></div>
+				</div>
+				<div class="color-card">
+					<div class="swatch" style="background: #ffffff"><span class="hex light">#ffffff</span></div>
+					<div class="color-body"><p class="name">背景</p><p class="desc">白色（明るい背景）</p><div class="mono">color-base</div></div>
+				</div>
+				<div class="color-card">
+					<div class="swatch" style="background: #f0f0f0"><span class="hex light">#f0f0f0</span></div>
+					<div class="color-body"><p class="name">暗い背景用の文字</p><p class="desc">白色（暗い背景上の文字）</p><div class="mono">color-text-inverse</div></div>
+				</div>
+				<div class="color-card">
+					<div class="swatch" style="background: #21263a"><span class="hex">#21263a</span></div>
+					<div class="color-body"><p class="name">暗い背景</p><p class="desc">ブルーグレー（暗い背景）</p><div class="mono">color-base-inverse</div></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 書体 -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Font family</span><h2>書体</h2><span class="count">1トークン</span></div>
+			<div class="font-family">
+				<div class="specimen">
+					<div class="sample">Make Writing / 書くことを、もっと楽しく</div>
+					<div class="meta"><small>英字：</small><b>Albert Sans</b><br><small>日本語：</small><b>Noto Sans JP</b><span class="mono">font-sans</span></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 文字の太さ -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Font weight</span><h2>文字の太さ</h2><span class="count">4トークン</span></div>
+			<div class="specimens font-weight" style="grid-template-rows: repeat(2, auto)">
+				<div class="specimen">
+					<div class="sample" style="font-weight: 400">Better tools / 上質な</div>
+					<div class="meta"><b>400 Regular</b><span class="mono">font-weight-400</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-weight: 500">Better tools / Services</div>
+					<div class="meta"><b>500 Medium</b><span class="mono">font-weight-500</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-weight: 700">Better tools / 上質な</div>
+					<div class="meta"><b>700 Bold</b><span class="mono">font-weight-700</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-weight: 900">Better tools / Stationery</div>
+					<div class="meta"><b>900 Black</b><span class="mono">font-weight-900</span></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 文字サイズ -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Font size</span><h2>文字サイズ</h2><span class="count">10トークン</span></div>
+			<div class="specimens font-size" style="grid-template-rows: repeat(4, auto)">
+				<div class="specimen">
+					<div class="sample" style="font-size: 12px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>12px</b><span class="mono">text-12</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-size: 14px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>14px</b><span class="mono">text-14</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-size: 16px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>16px</b><span class="mono">text-16</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-size: 18px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>18px</b><span class="mono">text-18</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-size: 20px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>20px</b><span class="mono">text-20</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-size: 24px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>24px</b><span class="mono">text-24</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample fade" style="font-size: 28px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>28px</b><span class="mono">text-28</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample fade" style="font-size: 48px">書くことを、もっと楽しく</div>
+					<div class="meta"><b>48px</b><span class="mono">text-48</span></div>
+				</div>
+			</div>
+
+			<div class="display-sizes">
+				<p class="group-title">ヒーローのキャッチコピー ／ 個別ページのタイトル</p>
+				<div class="specimen">
+					<div class="sample" style="font-size: 128px">Make Writing</div>
+					<div class="meta"><small>モバイル：</small><b>48px</b><br><small>デスクトップ：</small><b>156px</b><span class="mono">text-hero</span></div>
+				</div>
+				<div class="specimen">
+					<div class="sample" style="font-size: 66px">Stationery</div>
+					<div class="meta"><small>モバイル：</small><b>48px</b><br><small>デスクトップ：</small><b>80px</b><span class="mono">text-page-title</span></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 行間 -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Line height</span><h2>行間</h2><span class="count">5トークン</span></div>
+			<div class="leadings">
+				<div class="leading-card">
+					<header><span class="value">0.95</span><span class="mono">leading-95</span></header>
+					<p class="sample" style="font-size: 32px; font-weight: 900; line-height: 0.95">Make<br>Writing</p>
+					<p class="use">キャッチコピー／タイトル</p>
+				</div>
+				<div class="leading-card">
+					<header><span class="value">1.0</span><span class="mono">leading-100</span></header>
+					<p class="sample" style="font-size: 18px; font-weight: 500; line-height: 1">Better tools for<br>better everyday living</p>
+					<p class="use">英字ラベル・ボタンなど</p>
+				</div>
+				<div class="leading-card">
+					<header><span class="value">1.3</span><span class="mono">leading-130</span></header>
+					<p class="sample" style="font-size: 18px; line-height: 1.3">選び抜かれた文具と<br>サービスで暮らしを豊かに</p>
+					<p class="use">見出し</p>
+				</div>
+				<div class="leading-card">
+					<header><span class="value">1.8</span><span class="mono">leading-180</span></header>
+					<p class="sample" style="font-size: 16px; line-height: 1.8">紙の手触り、インクの匂い。新しい<br>ページに書き込んでいく楽しみは、<br>いつの時代も変わりません。</p>
+					<p class="use">本文（標準）</p>
+				</div>
+				<div class="leading-card">
+					<header><span class="value">2.0</span><span class="mono">leading-200</span></header>
+					<p class="sample" style="font-size: 16px; line-height: 2">紙の手触り、インクの匂い。新しい<br>ページに書き込んでいく楽しみは、<br>いつの時代も変わりません。</p>
+					<p class="use">アバウト本文（ゆったり）</p>
+				</div>
+				<p class="leading-note">名前は、値を100倍した数字にする<br>（1.8なら leading-180）</p>
+			</div>
+		</section>
+
+		<!-- 余白 -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Spacing</span><h2>余白</h2><span class="count">17トークン</span></div>
+			<div class="spacing">
+				<div>
+					<p class="group-title">いろいろな部品の中で使い回すサイズ</p>
+					<div class="space-list">
+						<div class="space-row"><span class="label"><b>8px</b><span class="mono">space-8</span></span><span class="bar" style="width: 8px"></span></div>
+						<div class="space-row"><span class="label"><b>12px</b><span class="mono">space-12</span></span><span class="bar" style="width: 12px"></span></div>
+						<div class="space-row"><span class="label"><b>16px</b><span class="mono">space-16</span></span><span class="bar" style="width: 16px"></span></div>
+						<div class="space-row"><span class="label"><b>20px</b><span class="mono">space-20</span></span><span class="bar" style="width: 20px"></span></div>
+						<div class="space-row"><span class="label"><b>24px</b><span class="mono">space-24</span></span><span class="bar" style="width: 24px"></span></div>
+						<div class="space-row"><span class="label"><b>32px</b><span class="mono">space-32</span></span><span class="bar" style="width: 32px"></span></div>
+						<div class="space-row"><span class="label"><b>36px</b><span class="mono">space-36</span></span><span class="bar" style="width: 36px"></span></div>
+						<div class="space-row"><span class="label"><b>40px</b><span class="mono">space-40</span></span><span class="bar" style="width: 40px"></span></div>
+						<div class="space-row"><span class="label"><b>48px</b><span class="mono">space-48</span></span><span class="bar" style="width: 48px"></span></div>
+					</div>
+				</div>
+				<div>
+					<p class="group-title">セクションの上下の余白などで使うサイズ</p>
+					<div class="space-list wide">
+						<div class="space-row"><span class="label"><b>56px</b><span class="mono">space-56</span></span><span class="bar" style="width: 56px"></span></div>
+						<div class="space-row"><span class="label"><b>64px</b><span class="mono">space-64</span></span><span class="bar" style="width: 64px"></span></div>
+						<div class="space-row"><span class="label"><b>72px</b><span class="mono">space-72</span></span><span class="bar" style="width: 72px"></span></div>
+						<div class="space-row"><span class="label"><b>96px</b><span class="mono">space-96</span></span><span class="bar" style="width: 96px"></span></div>
+						<div class="space-row"><span class="label"><b>116px</b><span class="mono">space-116</span></span><span class="bar" style="width: 116px"></span></div>
+						<div class="space-row"><span class="label"><b>136px</b><span class="mono">space-136</span></span><span class="bar" style="width: 136px"></span></div>
+						<div class="space-row"><span class="label"><b>188px</b><span class="mono">space-188</span></span><span class="bar" style="width: 188px"></span></div>
+					</div>
+					<div class="space-side">
+						<div class="meta"><small>モバイル：</small><b>20px</b><br><small>デスクトップ：</small><b>64px</b></div>
+						<span class="mono">space-side</span>
+						<span>（ページの左右余白）</span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 写真の縦横比・角丸・線の太さ -->
+		<section class="panel">
+			<div class="others">
+				<div class="sub-head">
+					<span class="en">Aspect ratio</span>
+					<div class="title-row"><h2>写真の縦横比</h2><span class="count">3トークン</span></div>
+					<div class="shape-cards" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+						<div class="shape-card"><div class="box-area"><div class="aspect-box" style="aspect-ratio: 4 / 5"></div></div><b>4:5（縦長）</b><span class="mono">aspect-4-5</span></div>
+						<div class="shape-card"><div class="box-area"><div class="aspect-box" style="aspect-ratio: 4 / 3"></div></div><b>4:3（横長）</b><span class="mono">aspect-4-3</span></div>
+						<div class="shape-card"><div class="box-area"><div class="aspect-box" style="aspect-ratio: 1 / 1"></div></div><b>1:1（正方形）</b><span class="mono">aspect-1-1</span></div>
+					</div>
+				</div>
+				<div class="sub-head">
+					<span class="en">Radius</span>
+					<div class="title-row"><h2>角丸</h2><span class="count">1トークン</span></div>
+					<div class="shape-cards">
+						<div class="shape-card"><div class="box-area"><div class="radius-box"></div></div><b>16px</b><span class="mono">radius-16</span></div>
+					</div>
+				</div>
+				<div class="sub-head">
+					<span class="en">Border</span>
+					<div class="title-row"><h2>線の太さ</h2><span class="count">2トークン</span></div>
+					<div class="borders">
+						<div class="border-row"><span><b>1px</b><span class="mono">border-1</span></span><span class="line" style="height: 1px"></span></div>
+						<div class="border-row"><span><b>4px</b><span class="mono">border-4</span></span><span class="line" style="height: 4px"></span></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- 実装で調整・追加するトークン（STEP 3-8） -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Implementation</span><h2>実装で調整・追加するトークン</h2><span class="count">6トークン</span></div>
+			<p class="impl-lead">STEP 3-8で css/style.css に書くときに、値を実装向けにしたものと、新しく追加したものです。</p>
+
+			<div class="impl">
+				<p class="group-title">画面幅に合わせて変わる値にするトークン</p>
+				<dl class="impl-list">
+					<dt class="mono">text-hero</dt>
+					<dd><code>max(3rem, 10.83vw)</code><span class="desc">下限48px（モバイル版の値）、画面幅1440pxで約156px</span></dd>
+					<dt class="mono">text-page-title</dt>
+					<dd><code>max(3rem, 5.56vw)</code><span class="desc">下限48px（モバイル版の値）、画面幅1440pxで約80px</span></dd>
+					<dt class="mono">space-side</dt>
+					<dd><code>max(20px, 4.44vw)</code><span class="desc">下限20px（モバイル版の値）、画面幅1440pxで64px</span></dd>
+				</dl>
+			</div>
+
+			<div class="impl">
+				<p class="group-title">追加するトークン</p>
+				<dl class="impl-list">
+					<dt class="mono">content-max</dt>
+					<dd><code>1312px</code><span class="desc">コンテンツの最大幅。デスクトップ版のデザインカンプの幅（1440px）から左右の余白（64px×2）を引いた値</span></dd>
+					<dt class="mono">grid-content</dt>
+					<dd><code>minmax(var(--space-side), 1fr) minmax(0, var(--content-max)) minmax(var(--space-side), 1fr)</code><span class="desc">3列グリッド（左の余白、中央のコンテンツ、右の余白）。中央の列の最大幅を --content-max までに制限</span></dd>
+					<dt class="mono">grid-screen</dt>
+					<dd><code>var(--space-side) minmax(0, 1fr) var(--space-side)</code><span class="desc">3列グリッド（左の余白、中央のコンテンツ、右の余白）。中央の列に最大幅を設けない</span></dd>
+				</dl>
+			</div>
+		</section>
+
+		<footer>
+			<p>STEP 3-8で、各トークンはCSSのカスタムプロパティとして同じ名前で css/style.css に記述します（例：--space-48）。</p>
+			<p>デザインカンプでは影を使用していないため、一覧には入っていません。</p>
+		</footer>
+
+	</div>
+</body>
+</html>

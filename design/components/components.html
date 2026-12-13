@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=1280">
+	<title>BOARDS コンポーネント一覧</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..900&family=Roboto+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--color-primary: #b72661;
+			--color-accent: #995dac;
+			--font-sans: "Albert Sans", "Noto Sans JP", sans-serif;
+			--font-mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+			--ink: #202020;
+			--ink-soft: #6b6b70;
+			--name: #222222;
+			--line: #e7e7ea;
+			--panel-line: #55595c;
+			--band: #5868a8;
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			margin: 0;
+			font-family: var(--font-sans);
+			color: var(--ink);
+			background: #fff;
+			line-height: 1.8;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		.wrap {
+			width: 1200px;
+			margin-inline: auto;
+			padding: 64px 0 96px;
+		}
+
+		/* ── ページの見出し ── */
+		.masthead { margin-block-end: 48px; }
+		.masthead h1 {
+			font-size: 2.2rem;
+			font-weight: 900;
+			line-height: 1.2;
+			margin: 0 0 16px;
+		}
+		.masthead p { margin: 0; max-width: 64em; }
+
+		/* ── 枠 ── */
+		.panel {
+			border: 3px solid var(--panel-line);
+			padding: 56px 64px 64px;
+			margin-block-start: 48px;
+		}
+		.panel-head {
+			display: flex;
+			align-items: baseline;
+			gap: 16px;
+			border-block-end: 2px solid var(--line);
+			padding-block-end: 16px;
+			margin-block-end: 28px;
+		}
+		.panel-head .en {
+			font-size: 0.85rem;
+			font-weight: 700;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			color: var(--color-accent);
+		}
+		.panel-head h2 {
+			margin: 0;
+			font-size: 1.6rem;
+			font-weight: 900;
+		}
+		.panel-head .count {
+			margin-inline-start: auto;
+			font-size: 0.85rem;
+			color: var(--ink-soft);
+		}
+
+		/* ── コンポーネントの並び ── */
+		.grid {
+			display: grid;
+			gap: 56px 40px;
+			align-items: start;
+		}
+		.grid + .grid { margin-block-start: 56px; }
+		.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+		.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.cols-wide-last { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); }
+
+		.cc-head {
+			display: flex;
+			flex-direction: column;
+			padding-block-end: 10px;
+			border-block-end: 2px solid var(--line);
+			margin-block-end: 20px;
+		}
+		.cc-name {
+			font-family: var(--font-mono);
+			font-size: 28px;
+			font-weight: 700;
+			line-height: 1.2;
+			color: var(--color-accent);
+		}
+		.cc-jp { font-weight: 700; font-size: 16px; }
+
+		/* ── 画像 ──
+		   デスクトップとモバイルは列幅を画面幅（CSS px）の比にして、同じ縮尺で並べる */
+		.shots { display: grid; gap: 16px; align-items: start; }
+		.col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+		.row { display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: flex-start; }
+		figure { margin: 0; min-width: 0; line-height: 1.2; }
+		figcaption {
+			font-size: 14px;
+			color: var(--name);
+			margin-block-end: 8px;
+			white-space: nowrap;
+		}
+		figcaption .v { font-family: var(--font-mono); }
+		.frame { border: 2px solid var(--line); background: #fff; }
+		.frame img { display: block; width: 100%; height: auto; }
+
+		/* ── variant・openの説明 ── */
+		.variants { margin-block-start: 24px; }
+		.variants h3 {
+			display: inline-block;
+			margin: 0 0 12px;
+			padding: 2px 16px;
+			background: var(--band);
+			color: #fff;
+			font-size: 1rem;
+			font-weight: 500;
+		}
+		.variants dl {
+			display: grid;
+			grid-template-columns: max-content 1fr;
+			gap: 8px 24px;
+			margin: 0;
+		}
+		.variants dt::before { content: "・"; }
+		.variants dd { margin: 0; }
+		.variants dd p { margin: 0; }
+		.variants .note { margin: 12px 0 0; font-size: 0.9rem; }
+
+		footer {
+			margin-top: 64px;
+			padding-block-start: 20px;
+			border-block-start: 1px solid var(--line);
+			font-size: 0.85rem;
+			color: var(--ink-soft);
+		}
+	</style>
+</head>
+<body>
+	<div class="wrap">
+
+		<header class="masthead">
+			<h1>コンポーネント一覧</h1>
+			<p>STEP 2-6に掲載した、本書のプロジェクトで使用するコンポーネントです。</p>
+		</header>
+
+		<!-- セクション -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Section</span><h2>セクション</h2><span class="count">7コンポーネント</span></div>
+			<div class="grid cols-3">
+				<div>
+					<div class="cc-head"><span class="cc-name">hero</span><span class="cc-jp">ヒーロー</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-hero-desktop.png" alt="hero デスクトップ版" width="1440" height="920"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-hero-mobile.png" alt="hero モバイル版" width="390" height="732"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">about</span><span class="cc-jp">アバウト</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-about-desktop.png" alt="about デスクトップ版" width="1440" height="799"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-about-mobile.png" alt="about モバイル版" width="390" height="1025"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">services</span><span class="cc-jp">サービス</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-services-desktop.png" alt="services デスクトップ版" width="1440" height="1063"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-services-mobile.png" alt="services モバイル版" width="390" height="1591"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">cta</span><span class="cc-jp">CTA（行動喚起）</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-cta-desktop.png" alt="cta デスクトップ版" width="1440" height="461"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-cta-mobile.png" alt="cta モバイル版" width="390" height="579"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">article</span><span class="cc-jp">記事</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-article-desktop.png" alt="article デスクトップ版" width="1440" height="1791"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-article-mobile.png" alt="article モバイル版" width="390" height="2074"></div></figure>
+					</div>
+				</div>
+				<div class="col" style="gap: 56px">
+					<div>
+						<div class="cc-head"><span class="cc-name">site-header</span><span class="cc-jp">サイトヘッダー</span></div>
+						<div class="shots" style="grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr)">
+							<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-site-header-desktop.png" alt="site-header デスクトップ版" width="1440" height="88"></div></figure>
+							<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-site-header-mobile.png" alt="site-header モバイル版" width="390" height="88"></div></figure>
+						</div>
+					</div>
+					<div>
+						<div class="cc-head"><span class="cc-name">site-footer</span><span class="cc-jp">サイトフッター</span></div>
+						<div class="shots" style="grid-template-columns: minmax(0, 1440fr) minmax(0, 390fr)">
+							<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-site-footer-desktop.png" alt="site-footer デスクトップ版" width="1440" height="162"></div></figure>
+							<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-site-footer-mobile.png" alt="site-footer モバイル版" width="390" height="396"></div></figure>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- パーツ：コンテンツ系 -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Parts</span><h2>コンテンツ系パーツ</h2><span class="count">5コンポーネント</span></div>
+			<div class="grid cols-2">
+				<div>
+					<div class="cc-head"><span class="cc-name">page-heading</span><span class="cc-jp">ページ見出し</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1362fr) minmax(0, 390fr)">
+						<div class="col">
+							<figure><figcaption>デスクトップ / <span class="v">variant=default</span></figcaption><div class="frame"><img src="images/2-6-page-heading-default-desktop.png" alt="page-heading デスクトップ版 default" width="1362" height="257"></div></figure>
+							<figure><figcaption>デスクトップ / <span class="v">variant=hero</span></figcaption><div class="frame"><img src="images/2-6-page-heading-hero-desktop.png" alt="page-heading デスクトップ版 hero" width="1362" height="401"></div></figure>
+						</div>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-page-heading-mobile.png" alt="page-heading モバイル版" width="390" height="175"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">section-heading</span><span class="cc-jp">セクション見出し</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 990fr) minmax(0, 390fr)">
+						<div class="col">
+							<figure style="max-width: 73%"><figcaption>デスクトップ / <span class="v">variant=default</span></figcaption><div class="frame"><img src="images/2-6-section-heading-default-desktop.png" alt="section-heading デスクトップ版 default" width="720" height="241"></div></figure>
+							<figure><figcaption>デスクトップ / <span class="v">variant=inline</span></figcaption><div class="frame"><img src="images/2-6-section-heading-inline-desktop.png" alt="section-heading デスクトップ版 inline" width="990" height="173"></div></figure>
+						</div>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-section-heading-mobile.png" alt="section-heading モバイル版" width="390" height="159"></div></figure>
+					</div>
+				</div>
+			</div>
+			<div class="grid cols-3">
+				<div>
+					<div class="cc-head"><span class="cc-name">section-body</span><span class="cc-jp">セクション本文</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1376fr) minmax(0, 370fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-section-body-desktop.png" alt="section-body デスクトップ版" width="1376" height="514"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-section-body-mobile.png" alt="section-body モバイル版" width="370" height="786"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">article-header</span><span class="cc-jp">記事ヘッダー</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1377fr) minmax(0, 370fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-article-header-desktop.png" alt="article-header デスクトップ版" width="1377" height="706"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-article-header-mobile.png" alt="article-header モバイル版" width="370" height="676"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">article-body</span><span class="cc-jp">記事本文</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 768fr) minmax(0, 390fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-article-body-desktop.png" alt="article-body デスクトップ版" width="768" height="734"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-article-body-mobile.png" alt="article-body モバイル版" width="390" height="1167"></div></figure>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<div class="variants">
+			<h3>バリエーション（variant）を持つもの</h3>
+			<dl>
+				<dt>ページ見出し（page-heading）</dt>
+				<dd><p>variant=default は個別ページで使う見出しの形</p><p>variant=hero はヒーローセクションで使うキャッチコピーの形</p></dd>
+				<dt>セクション見出し（section-heading）</dt>
+				<dd><p>variant=default は英字ラベルを上に添えた形</p><p>variant=inline は英字ラベルを左に添えた形</p></dd>
+			</dl>
+			<p class="note">※それぞれ、モバイル版は variant によらず同じ形です。</p>
+		</div>
+
+		<!-- パーツ：導線・操作系 -->
+		<section class="panel">
+			<div class="panel-head"><span class="en">Parts</span><h2>導線・操作系パーツ</h2><span class="count">9コンポーネント</span></div>
+			<div class="grid cols-3">
+				<div>
+					<div class="cc-head"><span class="cc-name">card</span><span class="cc-jp">カード</span></div>
+					<div class="row">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame" style="width: 150px"><img src="images/2-6-card-desktop.png" alt="card デスクトップ版" width="448" height="740"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame" style="width: 130px"><img src="images/2-6-card-mobile.png" alt="card モバイル版" width="390" height="478"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">card-list</span><span class="cc-jp">カード一覧</span></div>
+					<div class="shots" style="grid-template-columns: minmax(0, 1312fr) minmax(0, 370fr)">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame"><img src="images/2-6-card-list-desktop.png" alt="card-list デスクトップ版" width="1312" height="728"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame"><img src="images/2-6-card-list-mobile.png" alt="card-list モバイル版" width="370" height="1354"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">fullscreen-menu</span><span class="cc-jp">フルスクリーンメニュー</span></div>
+					<div class="row" style="justify-content: center">
+						<figure><figcaption>モバイル</figcaption><div class="frame" style="width: 139px"><img src="images/2-6-fullscreen-menu.png" alt="fullscreen-menu" width="390" height="844"></div></figure>
+					</div>
+				</div>
+			</div>
+			<div class="grid cols-wide-last">
+				<div>
+					<div class="cc-head"><span class="cc-name">button</span><span class="cc-jp">ボタン</span></div>
+					<div class="col">
+						<figure><figcaption><span class="v">variant=default</span></figcaption><div class="frame" style="width: 170px"><img src="images/2-6-button-default.png" alt="button default" width="288" height="114"></div></figure>
+						<figure><figcaption><span class="v">variant=secondary</span></figcaption><div class="frame" style="width: 170px"><img src="images/2-6-button-secondary.png" alt="button secondary" width="288" height="114"></div></figure>
+						<figure><figcaption><span class="v">variant=tertiary</span></figcaption><div class="frame" style="width: 170px"><img src="images/2-6-button-tertiary.png" alt="button tertiary" width="163" height="78" style="width: 96px; margin-inline: auto"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">button-list</span><span class="cc-jp">ボタングループ</span></div>
+					<div class="col">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame" style="width: 228px"><img src="images/2-6-button-list-desktop.png" alt="button-list デスクトップ版" width="560" height="114"></div></figure>
+						<figure><figcaption>モバイル</figcaption><div class="frame" style="width: 170px"><img src="images/2-6-button-list-mobile.png" alt="button-list モバイル版" width="390" height="200"></div></figure>
+					</div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">menu-list</span><span class="cc-jp">メニューリスト</span></div>
+					<div class="row" style="flex-wrap: nowrap">
+						<figure><figcaption>デスクトップ</figcaption><div class="frame" style="width: 210px"><img src="images/2-6-menu-list-header-desktop.png" alt="menu-list デスクトップ版 default" width="295" height="60"></div></figure>
+						<div class="col">
+							<figure><figcaption>モバイル / <span class="v">variant=default</span></figcaption><div class="frame" style="width: 188px"><img src="images/2-6-menu-list-header-mobile.png" alt="menu-list モバイル版 default" width="237" height="58"></div></figure>
+							<figure><figcaption>モバイル / <span class="v">variant=stacked</span></figcaption><div class="frame" style="width: 146px"><img src="images/2-6-menu-list-stacked.png" alt="menu-list モバイル版 stacked" width="294" height="285"></div></figure>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="grid cols-wide-last">
+				<div>
+					<div class="cc-head"><span class="cc-name">logo</span><span class="cc-jp">ロゴ</span></div>
+					<div class="frame" style="width: 146px"><img src="images/2-6-logo.png" alt="logo" width="175" height="92"></div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">sns-list</span><span class="cc-jp">SNSリスト</span></div>
+					<div class="frame" style="width: 116px"><img src="images/2-6-sns-list.png" alt="sns-list" width="144" height="96"></div>
+				</div>
+				<div>
+					<div class="cc-head"><span class="cc-name">menu-button</span><span class="cc-jp">メニューボタン</span></div>
+					<div class="row" style="column-gap: 56px">
+						<figure><figcaption>モバイル / <span class="v">open=false</span></figcaption><div class="frame" style="width: 60px"><img src="images/2-6-menu-button-open.png" alt="menu-button 閉じた状態（開くボタン）" width="48" height="48"></div></figure>
+						<figure><figcaption>モバイル / <span class="v">open=true</span></figcaption><div class="frame" style="width: 60px"><img src="images/2-6-menu-button-close.png" alt="menu-button 開いた状態（閉じるボタン）" width="48" height="48"></div></figure>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<div class="variants">
+			<h3>バリエーション（variant）／開閉の状態（open）を持つもの</h3>
+			<dl>
+				<dt>ボタン（button）</dt>
+				<dd><p>variant=default は暗い背景で使う、ピンク色の塗りの形</p><p>variant=secondary は暗い背景で使う、ピンク色の枠線の形</p><p>variant=tertiary は明るい背景で使う、黒い枠線の小さい形</p></dd>
+				<dt>メニューリスト（menu-list）</dt>
+				<dd><p>variant=default はヘッダーとフッターで使う、リンクを横に並べた形</p><p>variant=stacked はフルスクリーンメニューで使う、リンクを縦に並べた形</p></dd>
+				<dt>メニューボタン（menu-button）</dt>
+				<dd><p>open=false はメニューが閉じた状態のときに表示する、開くボタンの形</p><p>open=true はメニューが開いた状態のときに表示する、閉じるボタンの形</p></dd>
+			</dl>
+		</div>
+
+		<footer>
+			デスクトップ版は画面幅1440px、モバイル版は390pxでの表示です。同じコンポーネントのデスクトップ版とモバイル版は、同じ縮尺で並べています（パーツの一部を除く）。
+		</footer>
+
+	</div>
+</body>
+</html>
