@@ -1,5 +1,7 @@
 # AIと進める Web制作の新標準　要件定義、デザイン、HTML＆CSS実装
 
+![AIと進める Web制作の新標準](https://repository-images.githubusercontent.com/1474180681/d0f8df8d-195c-4514-9322-cb953ccaea29)
+
 **ダウンロードデータ**
 
 本書で作成する各種ファイル、デザインカンプ、ステップごとの完成コードを収録しています（全体のファイルサイズは約150MBです）。
